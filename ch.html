@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas | Himanshu Soni</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at center, #1a2a6c, #b21f1f, #fdbb2d);
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .christmas-font { font-family: 'Mountains of Christmas', cursive; }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; }
+        
+        .page { display: none; z-index: 10; width: 100%; max-width: 500px; animation: fadeIn 0.5s ease-out; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .star-rating { font-size: 2.5rem; cursor: pointer; color: rgba(255,255,255,0.3); transition: color 0.2s; }
+        .star-rating:hover, .star-rating.selected { color: #fdbb2d; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <canvas id="snowCanvas"></canvas>
+
+    <div id="page1" class="page active">
+        <div class="glass p-8 mx-4">
+            <h2 class="text-white text-3xl font-bold mb-6 text-center christmas-font">Christmas Registration</h2>
+            <form id="detailsForm" class="space-y-4">
+                <input type="text" id="userName" placeholder="Full Name" required class="w-full p-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 outline-none">
+                <div class="flex gap-4">
+                    <input type="number" id="userAge" placeholder="Age" required class="w-1/2 p-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 outline-none">
+                    <select id="userGender" class="w-1/2 p-3 rounded-lg bg-white/20 border border-white/30 text-white outline-none">
+                        <option value="" class="text-black">Gender</option>
+                        <option value="male" class="text-black">Male</option>
+                        <option value="female" class="text-black">Female</option>
+                        <option value="other" class="text-black">Other</option>
+                    </select>
+                </div>
+                <div class="flex gap-4">
+                    <input type="text" id="userCountry" placeholder="Country" required class="w-1/2 p-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 outline-none">
+                    <input type="text" id="userCity" placeholder="City" required class="w-1/2 p-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 outline-none">
+                </div>
+                <input type="tel" id="userMobile" placeholder="Mobile Number" required class="w-full p-3 rounded-lg bg-white/20 border border-white/30 text-white placeholder-white/70 outline-none">
+                
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl shadow-lg transition transform hover:scale-105">
+                    Submit to Receive Wish
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="page2" class="page">
+        <div class="glass p-10 mx-4 text-center">
+            <h1 class="text-white text-5xl font-bold mb-6 christmas-font leading-tight">
+                Merry Christmas, <br><span id="displayUserName" class="text-yellow-400">Friend</span>!
+            </h1>
+            <p class="text-blue-100 text-xl italic mb-8">
+                "Keep safe and healthy to your family and friends."
+            </p>
+            <div class="text-white/80 font-semibold text-lg mb-8">
+                — With love, Himanshu Soni
+            </div>
+            <button onclick="goToPage(3)" class="bg-green-600 hover:bg-green-500 text-white px-8 py-2 rounded-full font-medium transition">
+                Rate My Website
+            </button>
+        </div>
+    </div>
+
+    <div id="page3" class="page">
+        <div class="glass p-10 mx-4 text-center">
+            <h2 class="text-white text-3xl font-bold mb-6 christmas-font">Rate Your Experience</h2>
+            <div class="flex justify-center gap-2 mb-8" id="starsContainer">
+                <span class="star-rating" onclick="setRating(1)">★</span>
+                <span class="star-rating" onclick="setRating(2)">★</span>
+                <span class="star-rating" onclick="setRating(3)">★</span>
+                <span class="star-rating" onclick="setRating(4)">★</span>
+                <span class="star-rating" onclick="setRating(5)">★</span>
+            </div>
+            <p id="ratingText" class="text-white mb-6">Select 1 to 5 Stars</p>
+            <button onclick="location.reload()" class="text-white/60 hover:text-white underline text-sm">Start Again</button>
+        </div>
+    </div>
+
+    <script>
+        // --- PAGE NAVIGATION LOGIC ---
+        const detailsForm = document.getElementById('detailsForm');
+        
+        detailsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('userName').value;
+            document.getElementById('displayUserName').innerText = name;
+            goToPage(2);
+        });
+
+        function goToPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + pageNumber).classList.add('active');
+        }
+
+        function setRating(val) {
+            const stars = document.querySelectorAll('.star-rating');
+            stars.forEach((s, idx) => {
+                s.classList.toggle('selected', idx < val);
+            });
+            document.getElementById('ratingText').innerHTML = `You rated us <b>${val} Stars</b>! Thank you!`;
+        }
+
+        // --- 3D SNOW BACKGROUND LOGIC ---
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Snowflake {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 4 + 1;
+                this.speed = Math.random() * 2 + 0.5;
+                this.wind = Math.random() * 0.5 - 0.25;
+            }
+            update() {
+                this.y += this.speed;
+                this.x += this.wind;
+                if (this.y > canvas.height) {
+                    this.y = -10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 150; i++) particles.push(new Snowflake());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
